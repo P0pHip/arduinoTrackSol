@@ -17,7 +17,7 @@
 // ── Pins moteur EO (Est-Ouest) — BTS7960 ─────────────────────────────
 #define RpwmEO  15
 #define LpwmEO  2
-#define LenEO   13  // GPIO0 évité (pin BOOT ESP32)
+#define LenEO   16  // GPIO0 évité (pin BOOT ESP32)
 #define RenEO   4
 
 // ── Pins moteur IH (Inclinaison) — BTS7960 ───────────────────────────
@@ -29,8 +29,8 @@
 // ── Pins fins de course ───────────────────────────────────────────────
 #define PIN_FDC_IH     32
 #define PIN_FDC_IV     33
-#define PIN_FDC_EST    16
-#define PIN_FDC_OUEST  23
+#define PIN_FDC_EST    27
+#define PIN_FDC_OUEST  26
 
 // ── Capteur de vent ───────────────────────────────────────────────────
 #define WIND_THRESHOLD_KMH  50
