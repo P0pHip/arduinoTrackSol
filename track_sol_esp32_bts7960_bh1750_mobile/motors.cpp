@@ -12,14 +12,41 @@
 BTS7960 motorEO(LenEO, RenEO, LpwmEO, RpwmEO);
 BTS7960 motorIH(LenIH, RenIH, LpwmIH, RpwmIH);
 
+// ── Pilotage avec traçage ─────────────────────────────────────────────
+// Toutes les commandes moteur passent par ici : chaque CHANGEMENT de sens
+// est écrit dans le journal avec son origine. Si le moteur bouge sans
+// ligne "MOT ..." correspondante, ce n'est pas le code qui l'a commandé.
+//   EO : B = back()  = LpwmEO (GPIO2, LED bleue) = vers l'Est
+//        F = front() = RpwmEO (GPIO15)           = vers l'Ouest
+//   IH : B = back()  = vers le plat (FDC_IH)  /  F = front() = vers FDC_IV
+static char etatEO = 'S', etatIH = 'S';
+
+void piloterMoteur(BTS7960& m, char sens, const char* origine) {
+  if      (sens == 'F') m.front();
+  else if (sens == 'B') m.back();
+  else                  m.stop();
+
+  bool  estEO = (&m == &motorEO);
+  char& etat  = estEO ? etatEO : etatIH;
+  if (etat == sens) return;
+  etat = sens;
+
+  const char* libelle;
+  if (sens == 'S')  libelle = "STOP";
+  else if (estEO)   libelle = (sens == 'B') ? "EST (GPIO2)" : "OUEST (GPIO15)";
+  else              libelle = (sens == 'B') ? "PLAT" : "VERTICAL";
+  ajouterLog(String("MOT ") + (estEO ? "EO" : "IH") + " -> " + libelle
+             + " [" + origine + "]");
+}
+
 // ── Initialisation ────────────────────────────────────────────────────
 void setupMoteurs() {
   motorEO.begin(); motorEO.enable(); motorEO.pwm = vitMotEO;
   motorIH.begin(); motorIH.enable(); motorIH.pwm = vitMotIH;
   // Stop explicite : GPIO15 (RpwmEO) a un pull-up au boot sur ESP32,
   // ce qui peut démarrer le moteur EO avant que begin() prenne la main.
-  motorEO.stop();
-  motorIH.stop();
+  piloterMoteur(motorEO, 'S', "setup");
+  piloterMoteur(motorIH, 'S', "setup");
 }
 
 // ── Applique les vitesses runtime aux objets moteurs ─────────────────
@@ -30,8 +57,8 @@ void applyMotorSettings() {
 
 // ── Arrêt d'urgence ───────────────────────────────────────────────────
 void arreterMoteurs() {
-  motorEO.stop();
-  motorIH.stop();
+  piloterMoteur(motorEO, 'S', "arret");
+  piloterMoteur(motorIH, 'S', "arret");
 }
 
 // ── Mouvements de sécurité ────────────────────────────────────────────
@@ -41,10 +68,10 @@ void miseAPlat() {
   ajouterLog("Mise a plat...");
   while (digitalRead(PIN_FDC_IH) == HIGH) {
     tickServeur();
-    motorIH.back();
+    piloterMoteur(motorIH, 'B', "miseAPlat");
     delay(10);
   }
-  motorIH.stop();
+  piloterMoteur(motorIH, 'S', "miseAPlat");
   delay(300);
 }
 
@@ -53,10 +80,10 @@ void retourEst() {
   ajouterLog("Retour vers l'Est...");
   while (digitalRead(PIN_FDC_EST) == HIGH) {
     tickServeur();
-    motorEO.back();
+    piloterMoteur(motorEO, 'B', "retourEst");
     delay(10);
   }
-  motorEO.stop();
+  piloterMoteur(motorEO, 'S', "retourEst");
   delay(300);
 }
 
@@ -73,25 +100,50 @@ void mettreEnSecurite() {
 }
 
 // ── Tracking solaire ──────────────────────────────────────────────────
+// Bande morte : on ne démarre un mouvement que si un capteur dépasse l'autre
+// d'au moins TRACK_DEADBAND_PCT % (et d'au moins TRACK_DEADBAND_LUX lux).
+// Sans elle, deux capteurs quasi égaux (lumière diffuse, fin de journée,
+// capteurs saturés) font bouger le moteur sur le simple bruit de mesure.
+// En butée Ouest, seul le sens Est reste possible → à-coups vers l'Est.
+// Valeurs surchargeables dans config_master.h / config_slave.h.
+#ifndef TRACK_DEADBAND_PCT
+  #define TRACK_DEADBAND_PCT  10
+#endif
+#ifndef TRACK_DEADBAND_LUX
+  #define TRACK_DEADBAND_LUX  20
+#endif
+
+// true si a est nettement plus fort que b (lectures valides uniquement :
+// BH1750::readLightLevel() renvoie une valeur négative en cas d'erreur I²C).
+static bool nettementPlusFort(float a, float b) {
+  if (a < 0 || b < 0) return false;
+  float seuil = (a > b ? a : b) * TRACK_DEADBAND_PCT / 100.0f;
+  if (seuil < TRACK_DEADBAND_LUX) seuil = TRACK_DEADBAND_LUX;
+  return (a - b) > seuil;
+}
+
 // Déplace un moteur jusqu'à équilibrer lux1 et lux2, dans la limite des FDC.
-// tickServeur() est appelé à chaque itération pour ne pas bloquer le web server.
+// Démarre seulement hors bande morte, s'arrête dès que l'écart s'inverse
+// (hystérésis naturelle). tickServeur() est appelé à chaque itération pour
+// ne pas bloquer le web server.
 void trackSun(BTS7960& motor, int& fdc1, int& fdc2, float& lux1, float& lux2) {
-  if (lux1 > lux2) {
-    // lux1 est plus forte → avancer vers fdc1
+  if (nettementPlusFort(lux1, lux2)) {
+    // lux1 nettement plus forte → avancer vers fdc1
     while (fdc1 == HIGH && modeAuto && !alerteVent) {
       tickServeur();
-      motor.back();
+      piloterMoteur(motor, 'B', "trackSun");
       lireCapteurs();         // met à jour lux1, lux2, fdc1, fdc2
-      if (lux1 <= lux2) break;
+      if (lux1 < 0 || lux2 < 0 || lux1 <= lux2) break;
     }
-  } else {
-    // lux2 est plus forte → avancer vers fdc2
+  } else if (nettementPlusFort(lux2, lux1)) {
+    // lux2 nettement plus forte → avancer vers fdc2
     while (fdc2 == HIGH && modeAuto && !alerteVent) {
       tickServeur();
-      motor.front();
+      piloterMoteur(motor, 'F', "trackSun");
       lireCapteurs();
-      if (lux1 >= lux2) break;
+      if (lux1 < 0 || lux2 < 0 || lux1 >= lux2) break;
     }
   }
-  motor.stop();
+  // sinon : écart dans la bande morte → on ne bouge pas
+  piloterMoteur(motor, 'S', "trackSun");
 }

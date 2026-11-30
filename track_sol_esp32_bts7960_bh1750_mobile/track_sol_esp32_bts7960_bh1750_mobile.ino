@@ -37,6 +37,7 @@
 #include "motors.h"
 #include "webserver_routes.h"
 #include "wind.h"
+#include <esp_system.h>
 
 // =====================================================================
 //   DÉFINITION DES VARIABLES D'ÉTAT PARTAGÉES
@@ -58,6 +59,24 @@ static unsigned long tDerniersCapteurs = 0;
 static unsigned long tDerniersTracking = 0;
 static unsigned long tDernierVent      = 0;
 
+
+// Cause du dernier redémarrage, en clair (diagnostic : une "BROWNOUT"
+// signifie que la tension a chuté, typiquement au démarrage d'un moteur).
+static const char* causeReset() {
+  switch (esp_reset_reason()) {
+    case ESP_RST_POWERON:  return "mise sous tension";
+    case ESP_RST_SW:       return "logiciel (OTA/restart)";
+    case ESP_RST_PANIC:    return "PLANTAGE (panic)";
+    case ESP_RST_INT_WDT:
+    case ESP_RST_TASK_WDT:
+    case ESP_RST_WDT:      return "WATCHDOG (code bloque)";
+    case ESP_RST_BROWNOUT: return "BROWNOUT (chute de tension)";
+    case ESP_RST_EXT:      return "bouton EN / reset externe";
+    case ESP_RST_DEEPSLEEP:return "reveil deep-sleep";
+    default:               return "inconnue";
+  }
+}
+
 // =====================================================================
 //   SETUP
 // =====================================================================
@@ -76,6 +95,7 @@ void setup() {
 
   loadSettings();
   ajouterLog("Firmware " FW_VERSION);
+  ajouterLog(String("Redemarrage : ") + causeReset());
   setupMoteurs();
   setupCapteurs();
 

@@ -51,6 +51,11 @@
 // ── Seuil de luminosité pour le tracking (lux) ────────────────────────
 #define SEUIL_LUM  300
 
+// Bande morte du tracking : écart mini entre 2 capteurs opposés pour bouger
+// (optionnel — défaut 10 % / 20 lx si absent, cf. motors.cpp)
+#define TRACK_DEADBAND_PCT  10
+#define TRACK_DEADBAND_LUX  20
+
 // ── Intervalles de temps (millisecondes) ─────────────────────────────
 #define INTERVAL_CAPTEURS      2000UL
 #define INTERVAL_TRACKING     90000UL

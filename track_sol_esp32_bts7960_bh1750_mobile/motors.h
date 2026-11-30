@@ -6,6 +6,10 @@ extern BTS7960 motorEO;   // moteur Est-Ouest
 extern BTS7960 motorIH;   // moteur Inclinaison
 
 // ── Fonctions ─────────────────────────────────────────────────────────
+// Commande un moteur : sens 'F' (front), 'B' (back) ou 'S' (stop).
+// Journalise chaque changement de sens avec son origine (diagnostic).
+void piloterMoteur(BTS7960& m, char sens, const char* origine);
+
 void setupMoteurs();
 void arreterMoteurs();
 

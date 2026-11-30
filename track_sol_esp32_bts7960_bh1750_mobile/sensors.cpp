@@ -48,8 +48,22 @@ void lireCapteurs() {
   fdcES = digitalRead(PIN_FDC_EST);
   fdcOU = digitalRead(PIN_FDC_OUEST);
 
-  ajouterLog("Lum N=" + String(luxNord,1) + " S=" + String(luxSud,1)
-             + " E=" + String(luxEst,1) + " O=" + String(luxOuest,1) + " lx");
-  ajouterLog("FDC IH=" + String(fdcIH) + " IV=" + String(fdcIV)
-             + " ES=" + String(fdcES) + " OU=" + String(fdcOU));
+  // Journal allégé (25 lignes max) pour garder visibles les lignes "MOT ..."
+  // et "Redemarrage" : lux toutes les 30 s, FDC seulement quand ils changent.
+  // Les valeurs instantanées restent affichées en direct sur la page web.
+  static unsigned long tDernierLogLux = 0;
+  static bool          premierLog     = true;
+  if (premierLog || millis() - tDernierLogLux >= 30000UL) {
+    tDernierLogLux = millis();
+    ajouterLog("Lum N=" + String(luxNord,1) + " S=" + String(luxSud,1)
+               + " E=" + String(luxEst,1) + " O=" + String(luxOuest,1) + " lx");
+  }
+
+  static int pIH = -1, pIV = -1, pES = -1, pOU = -1;
+  if (fdcIH != pIH || fdcIV != pIV || fdcES != pES || fdcOU != pOU) {
+    pIH = fdcIH; pIV = fdcIV; pES = fdcES; pOU = fdcOU;
+    ajouterLog("FDC IH=" + String(fdcIH) + " IV=" + String(fdcIV)
+               + " ES=" + String(fdcES) + " OU=" + String(fdcOU));
+  }
+  premierLog = false;
 }

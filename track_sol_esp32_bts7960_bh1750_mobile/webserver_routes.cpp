@@ -93,10 +93,10 @@ static void handleMoteur() {
   tDernierCmd = millis();
   cmdMoteur   = cmd;
 
-  if      (cmd == "EO_F") { motorEO.front(); motorIH.stop(); }
-  else if (cmd == "EO_B") { motorEO.back();  motorIH.stop(); }
-  else if (cmd == "IH_F") { motorIH.front(); motorEO.stop(); }
-  else if (cmd == "IH_B") { motorIH.back();  motorEO.stop(); }
+  if      (cmd == "EO_F") { piloterMoteur(motorEO, 'F', "web"); piloterMoteur(motorIH, 'S', "web"); }
+  else if (cmd == "EO_B") { piloterMoteur(motorEO, 'B', "web"); piloterMoteur(motorIH, 'S', "web"); }
+  else if (cmd == "IH_F") { piloterMoteur(motorIH, 'F', "web"); piloterMoteur(motorEO, 'S', "web"); }
+  else if (cmd == "IH_B") { piloterMoteur(motorIH, 'B', "web"); piloterMoteur(motorEO, 'S', "web"); }
   else                    { arreterMoteurs(); cmdMoteur = "STOP"; }
 
   server.send(200, "text/plain", "OK");
