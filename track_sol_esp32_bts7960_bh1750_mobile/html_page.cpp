@@ -283,7 +283,7 @@ const char HTML_PAGE[] PROGMEM = R"rawliteral(
     <div class="btn-vide"></div>
 
     <button class="btn-mot" id="btn-eo-b">&#8592; Est</button>
-    <button class="btn-mot btn-vide" style="color:#555;font-size:.7em;">&#9632;</button>
+    <button class="btn-mot" id="btn-stop" title="Arr&ecirc;t" style="color:#f47067;">&#9632; Stop</button>
     <button class="btn-mot" id="btn-eo-f">Ouest &#8594;</button>
 
     <div class="btn-vide"></div>
@@ -387,20 +387,54 @@ function majAffichageMode(auto) {
 }
 
 // ── Contrôle moteur (maintien appuyé + keep-alive) ───────────────────
+// L'ESP32 traite les requêtes une par une. L'ancien code envoyait une
+// commande toutes les 300 ms sans attendre la réponse, en plus du /data
+// chaque seconde : si l'ESP prenait du retard, une file d'attente se formait
+// (démarrage plusieurs secondes après l'appui, STOP coincé derrière des
+// commandes de marche). Désormais :
+//   - une seule commande de marche en vol à la fois (la suivante part
+//     quand la précédente a répondu) ;
+//   - le /data est suspendu pendant l'appui ;
+//   - au relâché, STOP est envoyé tout de suite puis répété 2 fois ;
+//   - toute perte du doigt (touchcancel, appli en arrière-plan, perte de
+//     focus) déclenche aussi STOP.
+// Côté ESP, le moteur s'arrête seul si aucune commande n'arrive pendant
+// TIMEOUT_MOTEUR_MAN (homme mort).
+let cmdActive = null;
+
 function demarrerMoteur(cmd) {
-  if (modeAutoLocal) return;
-  envoyerCmd(cmd);
-  timerMoteur = setInterval(() => envoyerCmd(cmd), 300);
+  if (modeAutoLocal || cmdActive === cmd) return;   // déjà en cours
+  if (timerMoteur) { clearTimeout(timerMoteur); timerMoteur = null; }
+  cmdActive = cmd;
+  boucleMarche();
+}
+
+async function boucleMarche() {
+  const cmd = cmdActive;
+  if (!cmd) return;
+  try { await fetch('/moteur?cmd=' + cmd, { method: 'POST' }); } catch (_) {}
+  if (cmdActive !== cmd) return;              // relâché ou autre bouton entre-temps
+  timerMoteur = setTimeout(boucleMarche, 200);
 }
 
 function arreterMoteur() {
-  if (timerMoteur) { clearInterval(timerMoteur); timerMoteur = null; }
+  const enMarche = cmdActive !== null || timerMoteur !== null;
+  cmdActive = null;
+  if (timerMoteur) { clearTimeout(timerMoteur); timerMoteur = null; }
   envoyerCmd('STOP');
+  if (enMarche) {
+    setTimeout(() => envoyerCmd('STOP'), 250);
+    setTimeout(() => envoyerCmd('STOP'), 700);
+  }
 }
 
 function envoyerCmd(cmd) {
   fetch('/moteur?cmd=' + cmd, { method: 'POST' }).catch(() => {});
 }
+
+// Sécurité : quitter la page ou passer l'appli en arrière-plan = STOP
+window.addEventListener('blur', () => { if (cmdActive) arreterMoteur(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && cmdActive) arreterMoteur(); });
 
 // Attacher les events aux boutons (souris + tactile)
 document.addEventListener('DOMContentLoaded', function () {
@@ -419,7 +453,14 @@ document.addEventListener('DOMContentLoaded', function () {
     el.addEventListener('mouseleave', () => arreterMoteur());
     el.addEventListener('touchstart', (e) => { e.preventDefault(); demarrerMoteur(cmd); });
     el.addEventListener('touchend',   (e) => { e.preventDefault(); arreterMoteur(); });
+    el.addEventListener('touchcancel',(e) => { e.preventDefault(); arreterMoteur(); });
+    el.addEventListener('contextmenu',(e) => e.preventDefault());   // appui long Android
   }
+
+  // Bouton central ■ = arrêt immédiat
+  const stop = document.getElementById('btn-stop');
+  stop.addEventListener('click',      () => arreterMoteur());
+  stop.addEventListener('touchstart', (e) => { e.preventDefault(); arreterMoteur(); });
 });
 
 // ── Admin : ouverture / fermeture du modal ───────────────────────────
@@ -558,6 +599,9 @@ function majInterface(d) {
 
 // ── Polling (refresh toutes les secondes) ────────────────────────────
 async function poll() {
+  // Pendant un appui moteur, on laisse la place aux commandes (l'ESP32
+  // traite les requêtes une par une).
+  if (cmdActive) { setTimeout(poll, 1000); return; }
   try {
     const r = await fetch('/data');
     if (r.ok) majInterface(await r.json());

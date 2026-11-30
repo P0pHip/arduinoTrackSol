@@ -62,6 +62,7 @@ Aucune broche en double ni conflit.
 | 6 | La mesure du vent bloquait le programme 1 s toutes les 0,5 s (page lente, STOP manuel en retard) | Mesure non bloquante, même détection qu'avant | `wind.cpp` |
 | 7 | Pas de durée maximale : un fin de course HS = moteur qui force en butée sans fin | Arrêt au bout de 10 min (mise à plat, retour Est) ou 1 min (pas de suivi), avec message `TIMEOUT` | `motors.cpp` |
 | 8 | Passer en MANUEL n'arrêtait pas le retour de nuit | Le mouvement s'interrompt en MANUEL (sauf alerte vent) | `motors.cpp` |
+| 9 | **Mode manuel : le moteur démarre ~5 s après l'appui et ne s'arrête pas au relâché** (dangereux). Cause : l'ESP traite les requêtes une par une et le programme était bloqué 1 s sur 1,5 s par la mesure du vent ; la page envoyait une commande toutes les 300 ms + l'état chaque seconde → file d'attente, le STOP passait après les commandes de marche | Mesure du vent non bloquante (n° 6). Page : une seule commande en vol à la fois, état suspendu pendant l'appui, STOP envoyé 3 fois au relâché, STOP aussi si le doigt glisse hors du bouton / appli en arrière-plan, bouton central **■ Stop** actif | `wind.cpp`, `html_page.cpp` |
 
 Nouveaux réglages facultatifs (valeurs par défaut dans `motors.cpp`, à
 ajouter dans `config_master.h` seulement pour les changer) :
@@ -106,6 +107,9 @@ Cocher au fur et à mesure.
       masse côté ESP, fils éloignés des câbles moteur.
 - [ ] **10 kΩ entre GPIO34 et 3,3 V** pour l'anémomètre (pas de
       résistance interne sur cette broche).
+- [ ] **Mode manuel :** le moteur doit démarrer dès l'appui et s'arrêter
+      dès le relâché. Tester aussi le bouton central **■ Stop**. Rester
+      près de l'armoire (coupure) pendant ce test.
 - [ ] **Après flash :** observer le journal pendant une fin de journée en
       butée Ouest et noter ce qui apparaît (voir § 5).
 
