@@ -224,15 +224,15 @@
 <text class="tiny" x="610.0" y="644.0" text-anchor="middle">ESP-</text>
 <text class="tiny" x="610.0" y="656.0" text-anchor="middle">WROOM-32</text>
 <rect class="box" x="590" y="1058" width="40" height="18" rx="2"/>
-<text class="h" x="610.0" y="592.0" text-anchor="middle">ESP32 DevKit (38 broches)</text>
+<text class="h" x="610.0" y="592.0" text-anchor="middle">ESP32 DevKit (38 broches) · maître</text>
 <circle class="pin" cx="536" cy="630" r="3.5"/>
 <circle class="pinu" cx="684" cy="630" r="3.5"/>
 <text class="tiny" x="546.0" y="634.0" text-anchor="start">3V3</text>
 <text class="tiny mu" x="674.0" y="634.0" text-anchor="end">GND</text>
 <circle class="pinu" cx="536" cy="652" r="3.5"/>
-<circle class="pin" cx="684" cy="652" r="3.5"/>
+<circle class="pinu" cx="684" cy="652" r="3.5"/>
 <text class="tiny mu" x="546.0" y="656.0" text-anchor="start">EN</text>
-<text class="tiny" x="674.0" y="656.0" text-anchor="end">23</text>
+<text class="tiny mu" x="674.0" y="656.0" text-anchor="end">23</text>
 <circle class="pinu" cx="536" cy="674" r="3.5"/>
 <circle class="pin" cx="684" cy="674" r="3.5"/>
 <text class="tiny mu" x="546.0" y="678.0" text-anchor="start">36</text>
@@ -261,13 +261,13 @@
 <circle class="pin" cx="684" cy="806" r="3.5"/>
 <text class="tiny mu" x="546.0" y="810.0" text-anchor="start">25</text>
 <text class="tiny" x="674.0" y="810.0" text-anchor="end">18</text>
-<circle class="pinu" cx="536" cy="828" r="3.5"/>
+<circle class="pin" cx="536" cy="828" r="3.5"/>
 <circle class="pin" cx="684" cy="828" r="3.5"/>
-<text class="tiny mu" x="546.0" y="832.0" text-anchor="start">26</text>
+<text class="tiny" x="546.0" y="832.0" text-anchor="start">26</text>
 <text class="tiny" x="674.0" y="832.0" text-anchor="end">5</text>
-<circle class="pinu" cx="536" cy="850" r="3.5"/>
+<circle class="pin" cx="536" cy="850" r="3.5"/>
 <circle class="pin" cx="684" cy="850" r="3.5"/>
-<text class="tiny mu" x="546.0" y="854.0" text-anchor="start">27</text>
+<text class="tiny" x="546.0" y="854.0" text-anchor="start">27</text>
 <text class="tiny" x="674.0" y="854.0" text-anchor="end">17</text>
 <circle class="pinu" cx="536" cy="872" r="3.5"/>
 <circle class="pin" cx="684" cy="872" r="3.5"/>
@@ -281,9 +281,9 @@
 <circle class="pinu" cx="684" cy="916" r="3.5"/>
 <text class="tiny" x="546.0" y="920.0" text-anchor="start">GND</text>
 <text class="tiny mu" x="674.0" y="920.0" text-anchor="end">0</text>
-<circle class="pin" cx="536" cy="938" r="3.5"/>
+<circle class="pinu" cx="536" cy="938" r="3.5"/>
 <circle class="pin" cx="684" cy="938" r="3.5"/>
-<text class="tiny" x="546.0" y="942.0" text-anchor="start">13</text>
+<text class="tiny mu" x="546.0" y="942.0" text-anchor="start">13</text>
 <text class="tiny" x="674.0" y="942.0" text-anchor="end">2</text>
 <circle class="pinu" cx="536" cy="960" r="3.5"/>
 <circle class="pin" cx="684" cy="960" r="3.5"/>
@@ -409,7 +409,7 @@
 <text class="tiny" x="438.0" y="1185.0" text-anchor="start">GND</text>
 <rect class="modf" x="520" y="1150" width="160" height="62" rx="4"/>
 <text x="600.0" y="1184.0" text-anchor="middle">Fin de course Est</text>
-<text class="tiny mu" x="600.0" y="1200.0" text-anchor="middle">GPIO16 · FDC_EST</text>
+<text class="tiny mu" x="600.0" y="1200.0" text-anchor="middle">GPIO27 · FDC_EST</text>
 <circle class="pin" cx="570" cy="1150" r="3.5"/>
 <text class="tiny" x="570.0" y="1166.0" text-anchor="middle">NO</text>
 <circle class="pin" cx="680" cy="1181" r="3.5"/>
@@ -418,7 +418,7 @@
 <text class="tiny" x="698.0" y="1185.0" text-anchor="start">GND</text>
 <rect class="modf" x="760" y="1150" width="160" height="62" rx="4"/>
 <text x="840.0" y="1184.0" text-anchor="middle">Fin de course Ouest</text>
-<text class="tiny mu" x="840.0" y="1200.0" text-anchor="middle">GPIO23 · FDC_OUEST</text>
+<text class="tiny mu" x="840.0" y="1200.0" text-anchor="middle">GPIO26 · FDC_OUEST</text>
 <circle class="pin" cx="810" cy="1150" r="3.5"/>
 <text class="tiny" x="810.0" y="1166.0" text-anchor="middle">NO</text>
 <circle class="pin" cx="920" cy="1181" r="3.5"/>
@@ -450,11 +450,11 @@
 <path class="gap" d="M684.0 960.0 C794.0 960.0 806.0 640.0 916.0 640.0"/><path class="bw" d="M684.0 960.0 C794.0 960.0 806.0 640.0 916.0 640.0"/>
 <path class="gap" d="M684.0 938.0 C794.0 938.0 806.0 660.0 916.0 660.0"/><path class="bw" d="M684.0 938.0 C794.0 938.0 806.0 660.0 916.0 660.0"/>
 <path class="gap" d="M684.0 894.0 C794.0 894.0 806.0 680.0 916.0 680.0"/><path class="bw" d="M684.0 894.0 C794.0 894.0 806.0 680.0 916.0 680.0"/>
-<path class="gap" d="M536 938 L470 938 Q455 938 455 953 L455 1095 Q455 1110 470 1110 L835 1110 Q850 1110 850 1095 L850 715 Q850 700 865 700 L916 700"/><path class="bw" d="M536 938 L470 938 Q455 938 455 953 L455 1095 Q455 1110 470 1110 L835 1110 Q850 1110 850 1095 L850 715 Q850 700 865 700 L916 700"/>
+
 <path class="gap" d="M536.0 762.0 C386.0 762.0 90.0 1000.0 90.0 1150.0"/><path class="bw" d="M536.0 762.0 C386.0 762.0 90.0 1000.0 90.0 1150.0"/>
 <path class="gap" d="M536.0 784.0 C406.0 784.0 310.0 1020.0 310.0 1150.0"/><path class="bw" d="M536.0 784.0 C406.0 784.0 310.0 1020.0 310.0 1150.0"/>
-<path class="gap" d="M684.0 872.0 C804.0 872.0 570.0 1030.0 570.0 1150.0"/><path class="bw" d="M684.0 872.0 C804.0 872.0 570.0 1030.0 570.0 1150.0"/>
-<path class="gap" d="M684.0 652.0 C844.0 652.0 810.0 990.0 810.0 1150.0"/><path class="bw" d="M684.0 652.0 C844.0 652.0 810.0 990.0 810.0 1150.0"/>
+
+
 <text class="h" x="40.0" y="1270.0" text-anchor="start">Alimentation 12 V</text>
 <rect class="box" x="40" y="1290" width="150" height="50" rx="3"/>
 <text x="115.0" y="1312.0" text-anchor="middle">Alimentation</text>
@@ -494,4 +494,6 @@
 <line class="p" x1="1060" y1="106" x2="1100" y2="106"/>
 <text class="tiny" x="1110.0" y="110.0" text-anchor="start">alimentation</text>
 <line class="o" x1="1060" y1="128" x2="1100" y2="128"/>
-<text class="tiny" x="1110.0" y="132.0" text-anchor="start">maître uniquement</text></svg>
+<text class="tiny" x="1110.0" y="132.0" text-anchor="start">maître uniquement</text><path class="gap" d="M684 872 C794 872 806 680 916 680"/><path class="bw" d="M684 872 C794 872 806 680 916 680"/>
+<path class="gap" d="M536 828 L490 828 Q475 828 475 843 L475 1085 Q475 1100 490 1100 L795 1100 Q810 1100 810 1115 L810 1150"/><path class="bw" d="M536 828 L490 828 Q475 828 475 843 L475 1085 Q475 1100 490 1100 L795 1100 Q810 1100 810 1115 L810 1150"/>
+<path class="gap" d="M536 850 L500 850 Q485 850 485 865 L485 1105 Q485 1120 500 1120 L555 1120 Q570 1120 570 1135 L570 1150"/><path class="bw" d="M536 850 L500 850 Q485 850 485 865 L485 1105 Q485 1120 500 1120 L555 1120 Q570 1120 570 1135 L570 1150"/></svg>

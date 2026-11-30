@@ -27,8 +27,8 @@ stabilisation.
 
 ### Schéma électrique
 
-Les deux trackers ont le même câblage ; seul le maître a l'anémomètre. Les
-moteurs sont en 12 V.
+Les deux trackers ont le même câblage, à trois broches près (voir le tableau
+plus bas) ; seul le maître a l'anémomètre. Les moteurs sont en 12 V.
 
 **Schéma de principe**
 
@@ -56,16 +56,24 @@ Dans chaque paire, le fil de couleur est SDA et le fil bleu est SCL.
 
 **Raccordement ESP32**
 
-| GPIO | Vers | Rôle |
-|---|---|---|
-| 15 / 2 / 4 / 13 | BTS7960 Est-Ouest : RPWM / LPWM / R_EN / L_EN | moteur de rotation |
-| 17 / 5 / 19 / 18 | BTS7960 inclinaison : RPWM / LPWM / R_EN / L_EN | moteur d'inclinaison |
-| 21 / 22 | TCA9548A SDA / SCL (0x70) | 4 × BH1750 (0x23) sur les canaux 0 à 3 |
-| 32 | Fin de course Nord | inclinaison **à plat**, position de sécurité (`FDC_IH`) |
-| 33 | Fin de course Sud | inclinaison **verticale** (`FDC_IV`) |
-| 16 | Fin de course Est | butée Est (`FDC_EST`) |
-| 23 | Fin de course Ouest | butée Ouest (`FDC_OUEST`) |
-| 34 | Anémomètre (maître) | contact reed vers GND + **pull-up 10 kΩ vers 3V3** |
+| Maître | Esclave | Vers | Rôle |
+|---|---|---|---|
+| 15 / 2 / 4 / **16** | 15 / 2 / 4 / **13** | BTS7960 Est-Ouest : RPWM / LPWM / R_EN / L_EN | moteur de rotation |
+| 17 / 5 / 19 / 18 | 17 / 5 / 19 / 18 | BTS7960 inclinaison : RPWM / LPWM / R_EN / L_EN | moteur d'inclinaison |
+| 21 / 22 | 21 / 22 | TCA9548A SDA / SCL (0x70) | 4 × BH1750 (0x23) sur les canaux 0 à 3 |
+| 32 | 32 | Fin de course Nord | inclinaison **à plat**, position de sécurité (`FDC_IH`) |
+| 33 | 33 | Fin de course Sud | inclinaison **verticale** (`FDC_IV`) |
+| **27** | **16** | Fin de course Est | butée Est (`FDC_EST`) |
+| **26** | **23** | Fin de course Ouest | butée Ouest (`FDC_OUEST`) |
+| 34 | — | Anémomètre | contact reed vers GND + **pull-up 10 kΩ vers 3V3** |
+
+Les broches en gras diffèrent entre les deux trackers. Les schémas ci-dessus
+montrent le maître. La source de vérité est `config_master.h` /
+`config_slave.h` ; le tableau à remplir est
+[`docs/brochage-esp32.xlsx`](docs/brochage-esp32.xlsx).
+
+GPIO2 (LPWM du moteur Est-Ouest) est aussi la LED bleue de la carte : elle
+s'allume quand l'ESP32 commande ce moteur.
 
 Fins de course : contact NO entre le GPIO et GND (pull-up interne, LOW = butée
 atteinte).

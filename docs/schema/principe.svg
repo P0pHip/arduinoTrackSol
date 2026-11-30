@@ -51,15 +51,15 @@
         <text x="510" y="184">GPIO22 SCL</text>
         <text x="510" y="364">GPIO32</text>
         <text x="510" y="404">GPIO33</text>
-        <text x="510" y="444">GPIO16</text>
-        <text x="510" y="484">GPIO23</text>
+        <text x="510" y="444">GPIO27</text>
+        <text x="510" y="484">GPIO26</text>
         <text x="510" y="594">GPIO34</text>
         <text class="m" x="510" y="609">entrée seule</text>
         <!-- broches droite -->
         <text x="710" y="144" text-anchor="end">GPIO15</text>
         <text x="710" y="174" text-anchor="end">GPIO2</text>
         <text x="710" y="204" text-anchor="end">GPIO4</text>
-        <text x="710" y="234" text-anchor="end">GPIO13</text>
+        <text x="710" y="234" text-anchor="end">GPIO16</text>
         <text x="710" y="384" text-anchor="end">GPIO17</text>
         <text x="710" y="414" text-anchor="end">GPIO5</text>
         <text x="710" y="444" text-anchor="end">GPIO19</text>
