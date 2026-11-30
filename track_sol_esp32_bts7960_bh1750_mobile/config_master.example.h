@@ -59,7 +59,7 @@
 // ── Intervalles de temps (millisecondes) ─────────────────────────────
 #define INTERVAL_CAPTEURS      2000UL
 #define INTERVAL_TRACKING     90000UL
-#define INTERVAL_VENT           500UL
+#define INTERVAL_VENT           500UL   // inutilisé (mesure du vent non bloquante)
 #define TIMEOUT_MOTEUR_MAN      600UL
 #define DELAY_AUTO_START_MS  120000UL   // délai avant passage auto en AUTO au démarrage (2 min)
 

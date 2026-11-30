@@ -57,7 +57,6 @@ String actionCourante    = "REPOS";
 // ── Timers internes au loop ───────────────────────────────────────────
 static unsigned long tDerniersCapteurs = 0;
 static unsigned long tDerniersTracking = 0;
-static unsigned long tDernierVent      = 0;
 
 
 // Cause du dernier redémarrage, en clair (diagnostic : une "BROWNOUT"
@@ -146,10 +145,7 @@ void loop() {
 
   // ── Vérification du capteur de vent (MAÎTRE uniquement) ────────────
 #if IS_MASTER
-  if (t - tDernierVent > INTERVAL_VENT) {
-    verifierVent();
-    tDernierVent = t;
-  }
+  verifierVent();   // non bloquant, à appeler à chaque tour
 #endif
 
   // ── Passage AUTO différé au démarrage ─────────────────────────────

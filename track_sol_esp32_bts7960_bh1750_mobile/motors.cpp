@@ -61,12 +61,34 @@ void arreterMoteurs() {
   piloterMoteur(motorIH, 'S', "arret");
 }
 
+// ── Durées maximales de mouvement (filet de sécurité) ────────────────
+// Si un fin de course ne répond pas (fil coupé, contact HS, inversion),
+// le moteur s'arrête au bout de ce délai au lieu de forcer en butée
+// mécanique indéfiniment. Surchargeables dans config_*.h.
+#ifndef TIMEOUT_COURSE_MS
+  #define TIMEOUT_COURSE_MS   600000UL   // mise à plat / retour Est : 10 min
+#endif
+#ifndef TIMEOUT_TRACK_MS
+  #define TIMEOUT_TRACK_MS     60000UL   // un pas de suivi : 1 min
+#endif
+
 // ── Mouvements de sécurité ────────────────────────────────────────────
 
 // Inclinaison → position à plat (FDC_IH déclenché = position repos)
 void miseAPlat() {
   ajouterLog("Mise a plat...");
+  unsigned long t0 = millis();
   while (digitalRead(PIN_FDC_IH) == HIGH) {
+    if (millis() - t0 > TIMEOUT_COURSE_MS) {
+      ajouterLog("TIMEOUT mise a plat : FDC_IH jamais atteint, verifier le fin de course !");
+      break;
+    }
+    // Passage en MANUEL depuis la page web pendant un retour de nuit :
+    // on rend la main (en alerte vent, alerteVent=true, on continue).
+    if (!modeAuto && !alerteVent) {
+      ajouterLog("Mouvement interrompu : passage en MANUEL.");
+      break;
+    }
     tickServeur();
     piloterMoteur(motorIH, 'B', "miseAPlat");
     delay(10);
@@ -78,7 +100,18 @@ void miseAPlat() {
 // Rotation → orientation Est (FDC_EST déclenché = position matin)
 void retourEst() {
   ajouterLog("Retour vers l'Est...");
+  unsigned long t0 = millis();
   while (digitalRead(PIN_FDC_EST) == HIGH) {
+    if (millis() - t0 > TIMEOUT_COURSE_MS) {
+      ajouterLog("TIMEOUT retour Est : FDC_EST jamais atteint, verifier le fin de course !");
+      break;
+    }
+    // Passage en MANUEL depuis la page web pendant un retour de nuit :
+    // on rend la main (en alerte vent, alerteVent=true, on continue).
+    if (!modeAuto && !alerteVent) {
+      ajouterLog("Mouvement interrompu : passage en MANUEL.");
+      break;
+    }
     tickServeur();
     piloterMoteur(motorEO, 'B', "retourEst");
     delay(10);
@@ -127,6 +160,7 @@ static bool nettementPlusFort(float a, float b) {
 // (hystérésis naturelle). tickServeur() est appelé à chaque itération pour
 // ne pas bloquer le web server.
 void trackSun(BTS7960& motor, int& fdc1, int& fdc2, float& lux1, float& lux2) {
+  unsigned long t0 = millis();
   if (nettementPlusFort(lux1, lux2)) {
     // lux1 nettement plus forte → avancer vers fdc1
     while (fdc1 == HIGH && modeAuto && !alerteVent) {
@@ -134,6 +168,7 @@ void trackSun(BTS7960& motor, int& fdc1, int& fdc2, float& lux1, float& lux2) {
       piloterMoteur(motor, 'B', "trackSun");
       lireCapteurs();         // met à jour lux1, lux2, fdc1, fdc2
       if (lux1 < 0 || lux2 < 0 || lux1 <= lux2) break;
+      if (millis() - t0 > TIMEOUT_TRACK_MS) { ajouterLog("TIMEOUT pas de suivi"); break; }
     }
   } else if (nettementPlusFort(lux2, lux1)) {
     // lux2 nettement plus forte → avancer vers fdc2
@@ -142,6 +177,7 @@ void trackSun(BTS7960& motor, int& fdc1, int& fdc2, float& lux1, float& lux2) {
       piloterMoteur(motor, 'F', "trackSun");
       lireCapteurs();
       if (lux1 < 0 || lux2 < 0 || lux1 >= lux2) break;
+      if (millis() - t0 > TIMEOUT_TRACK_MS) { ajouterLog("TIMEOUT pas de suivi"); break; }
     }
   }
   // sinon : écart dans la bande morte → on ne bouge pas

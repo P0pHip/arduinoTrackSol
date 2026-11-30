@@ -526,7 +526,7 @@ function majInterface(d) {
     vs.textContent = '\u2713 Pas d\'alerte vent';
   }
   if (typeof d.ventVal !== 'undefined') {
-    document.getElementById('vent-val').textContent = 'Valeur capteur\u00a0: ' + d.ventVal;
+    document.getElementById('vent-val').textContent = 'Vent\u00a0: ' + d.ventVal + ' km/h';
   }
 
   // Sync mode si changé côté serveur (ex: alerte vent force manuel)
@@ -537,12 +537,15 @@ function majInterface(d) {
     majAffichageMode(d.modeAuto);
   }
 
-  // Journal : ajouter seulement les nouvelles lignes
+  // Journal : le serveur renvoie toujours ses N dernières lignes (buffer
+  // tournant). On réaffiche tout à chaque changement : l'ancien code
+  // n'ajoutait que les lignes au-delà du nombre déjà affiché, ce qui figeait
+  // le journal dès que le buffer serveur était plein (25 lignes).
   if (d.journal && d.journal !== dernierJournal) {
     const zone   = document.getElementById('log-zone');
     const lignes = d.journal.split('\n').filter(l => l.trim());
-    const deja   = zone.querySelectorAll('.log-ligne').length;
-    lignes.slice(deja).forEach(msg => {
+    zone.querySelectorAll('.log-ligne').forEach(el => el.remove());
+    lignes.forEach(msg => {
       const div = document.createElement('div');
       div.className   = 'log-ligne';
       div.textContent = msg;

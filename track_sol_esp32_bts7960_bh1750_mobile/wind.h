@@ -6,14 +6,14 @@
 
 #if IS_MASTER
 
-// Valeur brute lue sur le capteur (0 – 4095), exposée pour l'affichage web.
+// Dernière vitesse de vent mesurée (km/h), exposée pour l'affichage web.
 extern int valeurVent;
 
 // Initialise le pin ADC du capteur de vent.
 void setupVent();
 
-// À appeler périodiquement dans loop().
-// Lit le capteur, déclenche la mise en sécurité et notifie l'esclave si besoin.
+// À appeler à CHAQUE tour de loop() (non bloquant : échantillonne toutes
+// les 5 ms et conclut toutes les WIND_SAMPLE_MS). Lit le capteur, déclenche la mise en sécurité et notifie l'esclave si besoin.
 void verifierVent();
 
 // Envoie une requête HTTP POST à l'esclave.

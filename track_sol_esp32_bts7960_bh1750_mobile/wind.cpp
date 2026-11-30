@@ -32,25 +32,42 @@ void notifierEsclave(bool enAlerte) {
   ajouterLog("Esclave notifie : " + url + " -> HTTP " + String(code));
 }
 
-// Mesure la vitesse du vent sur WIND_SAMPLE_MS ms.
+// Mesure NON BLOQUANTE de la vitesse du vent.
 // Capteur reed : chaque impulsion (front descendant vers 0) = 1 tour = 2.4 km/h à 1 tr/s.
-// Vitesse (km/h) = impulsions * 2.4 * (1000 / WIND_SAMPLE_MS)
-static int mesurerVitesse() {
-  int impulsions = 0;
-  unsigned long fin = millis() + WIND_SAMPLE_MS;
-  bool dernierEtatBas = false;
+// Un échantillon toutes les 5 ms (même détection qu'avant : analogRead < 100),
+// et une vitesse calculée à la fin de chaque fenêtre de WIND_SAMPLE_MS.
+// L'ancienne version bloquait le loop 1 s toutes les 0,5 s : page web lente,
+// et un STOP en manuel pouvait arriver jusqu'à 1 s en retard.
+// Renvoie true quand une nouvelle valeur est disponible dans valeurVent.
+static bool echantillonnerVent() {
+  static bool          init           = false;
+  static int           impulsions     = 0;
+  static bool          dernierEtatBas = false;
+  static unsigned long tDebutFenetre  = 0;
+  static unsigned long tDernierEch    = 0;
 
-  while (millis() < fin) {
+  unsigned long t = millis();
+  if (!init) { init = true; tDebutFenetre = t; tDernierEch = t; }
+
+  if (t - tDernierEch >= 5) {
+    tDernierEch = t;
     bool bas = (analogRead(WIND_PIN) < 100);
     if (bas && !dernierEtatBas) impulsions++;   // front descendant = 1 tour
     dernierEtatBas = bas;
-    delay(5);
   }
-  return (int)(impulsions * 2.4f * (1000.0f / WIND_SAMPLE_MS));
+
+  unsigned long duree = t - tDebutFenetre;
+  if (duree >= WIND_SAMPLE_MS) {
+    valeurVent    = (int)(impulsions * 2.4f * (1000.0f / duree));
+    impulsions    = 0;
+    tDebutFenetre = t;
+    return true;
+  }
+  return false;
 }
 
 void verifierVent() {
-  valeurVent = mesurerVitesse();   // km/h
+  if (!echantillonnerVent()) return;   // pas encore de nouvelle mesure (km/h)
 
   static unsigned long tVentCalme = 0;
 
