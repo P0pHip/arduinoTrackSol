@@ -16,7 +16,7 @@
 
 // ── Pins moteur EO (Est-Ouest) — BTS7960 ─────────────────────────────
 #define RpwmEO  15
-#define LpwmEO  2
+#define LpwmEO  23
 #define LenEO   16  // GPIO0 évité (pin BOOT ESP32)
 #define RenEO   4
 
