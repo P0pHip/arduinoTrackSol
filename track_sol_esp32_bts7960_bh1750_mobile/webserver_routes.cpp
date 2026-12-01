@@ -90,6 +90,16 @@ static void handleMoteur() {
   if (!server.hasArg("cmd")) { server.send(400, "text/plain", "arg manquant"); return; }
 
   String cmd  = server.arg("cmd");
+
+  // Fin de course déjà actionné dans ce sens : refuser sans relancer le moteur.
+  // (La page renvoie la commande toutes les 300 ms tant que le bouton est tenu.)
+  if (finDeCourseAtteinte(cmd)) {
+    arreterMoteurs();
+    cmdMoteur = "STOP";
+    server.send(200, "text/plain", "FDC");
+    return;
+  }
+
   tDernierCmd = millis();
   cmdMoteur   = cmd;
 

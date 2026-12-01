@@ -139,6 +139,14 @@ void loop() {
     ajouterLog("Demarrage : passage AUTO apres " + String(DELAY_AUTO_START_MS / 60000UL) + " min.");
   }
 
+  // ── Sécurité moteur manuel : arrêt immédiat au fin de course ───────
+  // Vérifié à chaque tour de loop (pas toutes les 2 s comme lireCapteurs).
+  if (!modeAuto && cmdMoteur != "STOP" && finDeCourseAtteinte(cmdMoteur)) {
+    arreterMoteurs();
+    ajouterLog("Fin de course atteint, arret manuel (" + cmdMoteur + ").");
+    cmdMoteur = "STOP";
+  }
+
   // ── Sécurité moteur manuel : arrêt si plus de commande depuis TIMEOUT
   if (!modeAuto && cmdMoteur != "STOP") {
     if (t - tDernierCmd > TIMEOUT_MOTEUR_MAN) {

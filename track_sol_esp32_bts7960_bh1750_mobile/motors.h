@@ -9,6 +9,10 @@ extern BTS7960 motorIH;   // moteur Inclinaison
 void setupMoteurs();
 void arreterMoteurs();
 
+// true si la commande manuelle (EO_F|EO_B|IH_F|IH_B) pousse vers un fin de
+// course déjà actionné (LOW). Lecture directe de la broche, pas du cache fdcXX.
+bool finDeCourseAtteinte(const String& cmd);
+
 // Applique vitMotEO / vitMotIH aux objets moteurs (après modification admin).
 void applyMotorSettings();
 

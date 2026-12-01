@@ -22,6 +22,19 @@ void setupMoteurs() {
   motorIH.stop();
 }
 
+// ── Garde fins de course pour les commandes manuelles ────────────────
+// Sens vérifiés sur retourEst()/miseAPlat()/trackSun() et les boutons web :
+//   EO_B = back()  → Est      EO_F = front() → Ouest
+//   IH_B = back()  → Haut     IH_F = front() → Bas
+bool finDeCourseAtteinte(const String& cmd) {
+  int pin = -1;
+  if      (cmd == "EO_B") pin = PIN_FDC_EST;
+  else if (cmd == "EO_F") pin = PIN_FDC_OUEST;
+  else if (cmd == "IH_B") pin = PIN_FDC_IH;
+  else if (cmd == "IH_F") pin = PIN_FDC_IV;
+  return pin >= 0 && digitalRead(pin) == LOW;
+}
+
 // ── Applique les vitesses runtime aux objets moteurs ─────────────────
 void applyMotorSettings() {
   motorEO.pwm = vitMotEO;
